@@ -44,7 +44,9 @@ from typing import TYPE_CHECKING, Any, AsyncIterator
 
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse, StreamingResponse
-from pydantic import BaseModel, Field
+from pydantic import Field
+
+from hfl.api.schemas.ollama import ModelOrName
 
 if TYPE_CHECKING:
     from hfl.hub.license_checker import LicenseInfo
@@ -58,12 +60,11 @@ logger = logging.getLogger(__name__)
 router = APIRouter(tags=["Ollama"])
 
 
-class PullRequest(BaseModel):
-    """Body for ``POST /api/pull``."""
+class PullRequest(ModelOrName):
+    """Body for ``POST /api/pull`` (``name`` is Ollama's older field)."""
 
     model: str = Field(
-        ...,
-        min_length=1,
+        default="",
         max_length=512,
         description="Model identifier: ``org/name`` or ``org/name:quant``.",
     )

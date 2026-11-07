@@ -54,8 +54,9 @@ from typing import Any, AsyncIterator
 
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse, StreamingResponse
-from pydantic import BaseModel, Field
+from pydantic import Field
 
+from hfl.api.schemas.ollama import ModelOrName
 from hfl.converter.modelfile_parser import (
     ModelfileDocument,
     ModelfileMessage,
@@ -76,7 +77,7 @@ logger = logging.getLogger(__name__)
 router = APIRouter(tags=["Ollama"])
 
 
-class CreateRequest(BaseModel):
+class CreateRequest(ModelOrName):
     """Body for ``POST /api/create``.
 
     Either ``modelfile`` (the full Modelfile text) **or** the
@@ -86,10 +87,11 @@ class CreateRequest(BaseModel):
     """
 
     model: str = Field(
-        ...,
-        min_length=1,
+        default="",
         max_length=256,
-        description="Destination model name for the new manifest.",
+        description=(
+            "Destination model name for the new manifest (``name`` is Ollama's older field)."
+        ),
     )
     modelfile: str | None = Field(
         None,

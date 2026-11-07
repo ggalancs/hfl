@@ -24,8 +24,9 @@ from __future__ import annotations
 from typing import Any
 
 from fastapi import APIRouter, Request
-from pydantic import BaseModel, Field
+from pydantic import Field
 
+from hfl.api.schemas.ollama import ModelOrName
 from hfl.api.state import get_state
 from hfl.converter.modelfile import render_modelfile
 from hfl.exceptions import ModelNotFoundError
@@ -46,10 +47,10 @@ _LAYOUT_KEYS = (
 )
 
 
-class ShowRequest(BaseModel):
-    """Body for ``POST /api/show``."""
+class ShowRequest(ModelOrName):
+    """Body for ``POST /api/show`` (``name`` is Ollama's older field)."""
 
-    model: str = Field(..., min_length=1, max_length=256, description="Model name")
+    model: str = Field(default="", max_length=256, description="Model name")
     verbose: bool = Field(
         False,
         description="When true, includes full tensor info in model_info (larger response).",

@@ -115,6 +115,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   layout from the GGUF header (or `config.json`), as Ollama's does, and
   `details.family` in `/api/show`, `/api/ps` and `/api/tags` names the
   architecture. A window pinned for the model stays in `parameters`.
+- **`/api/show`, `/api/pull`, `/api/push` and `/api/create` refused `name`**,
+  Ollama's older spelling of `model`, with a 422 ("model: Field required").
+  Ollama still reads it there, and clients still send it: Continue's VS
+  Code extension asks `/api/show` with `name` only, so it never read the
+  model's parameters or template. `name` now names the model, `model` wins
+  when both come (as in Ollama and as `/api/delete` already did), and in
+  `/api/push` `name` alone pushes that model to that repo.
 
 ### Changed
 - **No output limit unless the client sets one**, as OpenAI and Ollama:

@@ -34,7 +34,9 @@ from typing import TYPE_CHECKING, Any, AsyncIterator
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse, StreamingResponse
-from pydantic import BaseModel, Field
+from pydantic import Field
+
+from hfl.api.schemas.ollama import ModelOrName
 
 if TYPE_CHECKING:
     pass
@@ -44,15 +46,17 @@ logger = logging.getLogger(__name__)
 router = APIRouter(tags=["Ollama"])
 
 
-class PushRequest(BaseModel):
+class PushRequest(ModelOrName):
     """Request body for ``POST /api/push``.
 
     ``model`` is the local registry name; ``destination`` is the
     target ``namespace/model`` on the Hub (Ollama clients pass it
-    as ``name``, HFL accepts both spellings).
+    as ``name``, HFL accepts both spellings). In Ollama ``name`` is also
+    the older spelling of ``model`` — one name is both the local model and
+    where it goes — so ``name`` alone pushes that model to that repo.
     """
 
-    model: str = Field(..., min_length=1, max_length=256)
+    model: str = Field(default="", max_length=256)
     destination: str | None = Field(default=None, max_length=512)
     name: str | None = Field(
         default=None,

@@ -11,6 +11,29 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field, model_validator
 
 
+class ModelOrName(BaseModel):
+    """``name``, Ollama's older spelling of ``model``.
+
+    Ollama still reads it in show, pull, push, create and delete ("Deprecated:
+    set the model name with Model instead", ``api/types.go``), and clients
+    still send it: Continue's ``/api/show`` sends only ``name``, and HFL
+    answered 422, so Continue never read the model's parameters or template.
+    ``model`` wins when both come, as in Ollama.
+    """
+
+    model: str = Field(default="", max_length=512)
+    name: str | None = Field(
+        default=None, max_length=512, description="Ollama's older name for ``model``."
+    )
+
+    @model_validator(mode="after")
+    def _model_or_name(self) -> "ModelOrName":
+        self.model = self.model or self.name or ""
+        if not self.model:
+            raise ValueError("model is required")
+        return self
+
+
 class OllamaToolFunctionDef(BaseModel):
     """Definition of a callable tool function (client -> server)."""
 

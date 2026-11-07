@@ -18,8 +18,9 @@ from __future__ import annotations
 import logging
 
 from fastapi import APIRouter, HTTPException, Request
-from pydantic import BaseModel, Field, model_validator
+from pydantic import Field
 
+from hfl.api.schemas.ollama import ModelOrName
 from hfl.exceptions import ModelNotFoundError
 from hfl.models.registry import get_registry
 
@@ -28,18 +29,11 @@ logger = logging.getLogger(__name__)
 router = APIRouter(tags=["Ollama"])
 
 
-class DeleteRequest(BaseModel):
+class DeleteRequest(ModelOrName):
     """Body for ``DELETE /api/delete`` (``name`` is Ollama's older field)."""
 
     model: str = Field(default="", max_length=256)
-    name: str = Field(default="", max_length=256)
-
-    @model_validator(mode="after")
-    def _one_name(self) -> "DeleteRequest":
-        self.model = self.model or self.name
-        if not self.model:
-            raise ValueError("model is required")
-        return self
+    name: str | None = Field(default=None, max_length=256)
 
 
 @router.delete(
